@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celular do paciente - Santa Casa de Porto Alegre</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #e9e9ee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  #stage { width: 390px; height: 800px; transform-origin: top center; }
+  .phone {
+    width: 390px; height: 800px; border: 10px solid #1c1c1e; border-radius: 56px;
+    background: #efe7de; display: flex; flex-direction: column; overflow: hidden; position: relative;
+  }
+  .island { position: absolute; top: 10px; left: 50%; width: 108px; height: 30px; margin-left: -54px; background: #000; border-radius: 16px; z-index: 5; }
+  .status {
+    height: 54px; background: #f7f7f7; display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 0 30px 8px 34px; font-size: 15px; font-weight: 600; color: #111;
+  }
+  .status span:last-child { letter-spacing: 3px; font-size: 13px; font-weight: 500; }
+  .head {
+    background: #f7f7f7; border-bottom: 1px solid #d6d6d6; display: flex; align-items: center; gap: 10px;
+    padding: 6px 14px 10px 10px; color: #111;
+  }
+  .back { font-size: 28px; line-height: 1; color: #00a884; width: 18px; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: #1a3a7a; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex: none;
+  }
+  .who { flex: 1; min-width: 0; }
+  .name { font-size: 16px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 12.5px; color: #667781; line-height: 1.25; }
+  .actions { color: #00a884; font-size: 13px; font-weight: 600; letter-spacing: 1px; }
+  .chat { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
+  .chat::-webkit-scrollbar { display: none; }
+  .chip { align-self: center; background: #fbf8f3; border-radius: 8px; padding: 4px 12px; font-size: 12.5px; color: #54656f; }
+  .note {
+    align-self: center; background: #fff3c4; border-radius: 9px; padding: 8px 12px; font-size: 12.5px;
+    line-height: 1.4; color: #54503a; text-align: center; max-width: 92%;
+  }
+  .bub {
+    align-self: flex-start; max-width: 88%; background: #fff; border-radius: 12px 12px 12px 3px;
+    padding: 8px 11px 5px; font-size: 15px; line-height: 1.4; color: #111;
+  }
+  .bub p { margin: 0 0 10px; }
+  .bub p:last-of-type { margin-bottom: 2px; }
+  .bub .det span { display: block; }
+  .bub .b { font-weight: 600; }
+  .bub .tm { display: block; text-align: right; font-size: 11.5px; color: #8a9aa3; }
+  .enter { animation: pop 0.22s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .enter { animation: none; } }
+  .dots span { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #8a9aa3; margin: 5px 2px; animation: blink 1s infinite; }
+  .dots span:nth-child(2) { animation-delay: 0.15s; }
+  .dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+  .input { background: #f7f7f7; border-top: 1px solid #d6d6d6; padding: 10px 12px 26px; display: flex; align-items: center; gap: 10px; color: #54656f; font-size: 22px; }
+  .pill { flex: 1; background: #fff; border: 1px solid #d6d6d6; border-radius: 20px; height: 36px; padding: 0 14px; display: flex; align-items: center; font-size: 15px; color: #8a8a8a; }
+  #foot { margin-top: 10px; font-size: 12px; color: #6b6b76; display: flex; gap: 12px; align-items: center; }
+  #foot button { font: inherit; color: #402684; background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 0; }
+  #foot button:focus-visible { outline: 2px solid #402684; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <div class="phone">
+      <div class="island"></div>
+      <div class="status"><span id="clock">--:--</span><span aria-hidden="true">5G 100%</span></div>
+      <div class="head">
+        <div class="back" aria-hidden="true">&lsaquo;</div>
+        <div class="avatar" aria-hidden="true">SC</div>
+        <div class="who">
+          <div class="name">Santa Casa de Porto Alegre</div>
+          <div class="sub" id="sub">conta comercial</div>
+        </div>
+        <div class="actions" aria-hidden="true">...</div>
+      </div>
+      <div class="chat" id="chat" aria-live="polite">
+        <div class="chip">Hoje</div>
+        <div class="note">As mensagens são protegidas com criptografia de ponta a ponta.</div>
+      </div>
+      <div class="input" aria-hidden="true"><span>+</span><div class="pill">Mensagem</div><span>&#9679;</span></div>
+    </div>
+  </div>
+</div>
+<div id="foot"><span id="conn">Conectando...</span><button id="reset" hidden>Limpar conversa</button></div>
+
+<script>
+(function () {
+  var chat = document.getElementById('chat');
+  var sub = document.getElementById('sub');
+  var conn = document.getElementById('conn');
+  var resetBtn = document.getElementById('reset');
+  var stage = document.getElementById('stage');
+  var seen = {};
+  var queue = Promise.resolve();
+  var key = new URLSearchParams(location.search).get('key') || '';
+
+  function fit() {
+    var s = Math.min((window.innerHeight - 60) / 800, (window.innerWidth - 20) / 390, 1.3);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.marginBottom = (800 * (s - 1)) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  function tick() {
+    var d = new Date();
+    document.getElementById('clock').textContent =
+      d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  }
+  tick();
+  setInterval(tick, 15000);
+
+  function scroll() { chat.scrollTop = chat.scrollHeight; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function buildBubble(m) {
+    var b = el('div', 'bub enter');
+    b.appendChild(el('p', '', m.greeting));
+    var det = el('p', 'det');
+    m.details.forEach(function (line) { det.appendChild(el('span', line.bold ? 'b' : '', line.text)); });
+    b.appendChild(det);
+    if (m.preparation) {
+      var prep = el('p');
+      prep.appendChild(el('span', 'b', 'Preparo: '));
+      prep.appendChild(document.createTextNode(m.preparation));
+      b.appendChild(prep);
+    }
+    b.appendChild(el('p', '', m.footer));
+    b.appendChild(el('span', 'tm', m.time));
+    return b;
+  }
+
+  function show(m, animate) {
+    if (seen[m.id]) return Promise.resolve();
+    seen[m.id] = true;
+    if (!animate) {
+      var b = buildBubble(m);
+      b.classList.remove('enter');
+      chat.appendChild(b);
+      scroll();
+      return Promise.resolve();
+    }
+    var typing = el('div', 'bub enter');
+    var dots = el('span', 'dots');
+    dots.appendChild(el('span')); dots.appendChild(el('span')); dots.appendChild(el('span'));
+    typing.appendChild(dots);
+    chat.appendChild(typing);
+    sub.textContent = 'digitando...';
+    scroll();
+    return wait(1500).then(function () {
+      typing.remove();
+      sub.textContent = 'online';
+      chat.appendChild(buildBubble(m));
+      scroll();
+      return wait(300).then(function () { sub.textContent = 'conta comercial'; });
+    });
+  }
+
+  function enqueue(m, animate) { queue = queue.then(function () { return show(m, animate); }); }
+
+  function clearChat() {
+    var bubbles = chat.querySelectorAll('.bub');
+    bubbles.forEach(function (n) { n.remove(); });
+    seen = {};
+    sub.textContent = 'conta comercial';
+  }
+
+  function sync() {
+    fetch('/api/messages').then(function (r) { return r.json(); }).then(function (data) {
+      data.messages.forEach(function (m) { enqueue(m, false); });
+    }).catch(function () {});
+  }
+
+  function connect() {
+    var es = new EventSource('/api/events');
+    es.onopen = function () { conn.textContent = 'Conectado'; sync(); };
+    es.onerror = function () { conn.textContent = 'Reconectando...'; };
+    es.addEventListener('new-message', function (e) { enqueue(JSON.parse(e.data), true); });
+    es.addEventListener('clear', clearChat);
+  }
+
+  if (key) {
+    resetBtn.hidden = false;
+    resetBtn.addEventListener('click', function () {
+      fetch('/api/messages', { method: 'DELETE', headers: { 'x-api-key': key } });
+    });
+  }
+  connect();
+})();
+</script>
+</body>
+</html>
